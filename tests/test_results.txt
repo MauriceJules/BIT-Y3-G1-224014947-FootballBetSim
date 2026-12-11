@@ -1,0 +1,58 @@
+== Football Betting Simulation — test run 2026-12-11 09:00:46 ==
+-- Authentication
+PASS  TC-01  Register valid user -> 302 and row stored with role=user
+PASS  TC-02  Registration also creates a leaderboard row (0 pts)
+PASS  TC-03  Password stored as bcrypt hash (password_hash), not plain text
+PASS  TC-04  FAIL path: duplicate username rejected (422)
+PASS  TC-05  FAIL path: weak password rejected, nothing inserted
+PASS  TC-06  FAIL path: invalid email rejected
+PASS  TC-07  Login with correct credentials -> 302 redirect
+PASS  TC-08  FAIL path: wrong password -> 401, generic message
+PASS  TC-09  Security: SQL-injection login attempt rejected (prepared statements)
+PASS  TC-10  Security: 5 failed logins lock the session, even correct password gets 429
+-- CSRF / access control
+PASS  TC-11  Security: POST without CSRF token rejected (419)
+PASS  TC-12  Security: API call with wrong CSRF header rejected (419)
+PASS  TC-13  Access control: normal user cannot open /admin (403)
+PASS  TC-14  Access control: guest redirected to /login
+-- Predictions (CRUD + JSON API)
+PASS  TC-15  CREATE prediction via JSON API (Fetch) -> 200, stored
+PASS  TC-16  UPDATE prediction: changed to draw, still exactly one row
+PASS  TC-17  FAIL path: predicting a finished match -> 409
+PASS  TC-18  FAIL path: invalid outcome value -> 422
+PASS  TC-19  FAIL path: guest calling /api/predict -> 401
+PASS  TC-20  READ: My predictions page lists the new pick
+-- Admin: matches CRUD + scoring
+PASS  TC-21  Admin login redirects to /admin
+PASS  TC-22  CREATE match (admin) -> row inserted
+PASS  TC-23  FAIL path: same team on both sides rejected
+PASS  TC-24  FAIL path: invalid date rejected
+PASS  TC-25  UPDATE match details
+PASS  TC-26  Record result 1-1: alice (draw) +3, match finished
+PASS  TC-27  Leaderboard updated: alice 6->9, carol 9->12 (carol's draw pick on m5)
+PASS  TC-28  Correct result to 2-0: points re-scored, leaderboard back to alice 6 / carol 9
+PASS  TC-29  FAIL path: non-numeric score rejected, score unchanged
+PASS  TC-30  DELETE match
+-- Security: XSS / injection
+PASS  TC-31  XSS: stored team name is HTML-escaped on output (htmlspecialchars)
+PASS  TC-32  SQL injection in live-search param returns 0 rows, no error
+PASS  TC-33  Live search JSON API: q=rayon -> 2 matches
+PASS  TC-34  Live search status filter: finished -> 4 matches
+-- User/profile CRUD
+PASS  TC-35  FAIL path: profile update with wrong current password rejected
+PASS  TC-36  UPDATE profile (username + password) with correct current password
+PASS  TC-37  New password works for login
+PASS  TC-38  Security: user cannot withdraw someone else's prediction
+PASS  TC-39  DELETE own prediction (before kickoff)
+PASS  TC-40  DELETE account: user, predictions and leaderboard row all removed
+-- Admin: users, predictions, leaderboard
+PASS  TC-41  Admin cannot delete own account
+PASS  TC-42  UPDATE user role (promote bob to admin)
+PASS  TC-43  DELETE prediction (admin) refreshes leaderboard: carol 9 -> 6
+PASS  TC-44  DELETE leaderboard row (admin)
+PASS  TC-45  UPDATE/CREATE: recalculate restores the row with correct total
+PASS  TC-46  READ: admin users / predictions / leaderboard pages load
+PASS  TC-47  Logout destroys session: /admin now redirects to login
+PASS  TC-48  Unknown URL -> 404 page
+
+RESULT: 48 passed, 0 failed (total 48)
